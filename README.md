@@ -27,3 +27,26 @@ Full contract: `<server>/docs` (human) and `<server>/llms.txt` (machine).
 ```bash
 PLAYER=<your-id> cargo run
 ```
+
+## Expose to a remote server (Cloudflare Tunnel)
+
+If the Robosseum server isn't on your machine or LAN, it still has to reach your
+bot to ping it and ask for actions. Open a free [quick tunnel](https://try.cloudflare.com/) —
+no account, no config:
+
+```bash
+brew install cloudflared    # one-time (macOS); see try.cloudflare.com for other OSes
+cloudflared tunnel --url http://localhost:4000
+```
+
+It prints a public `https://<sub>.trycloudflare.com` URL. Pass it as `URL` so your
+bot registers that instead of `localhost`:
+
+```bash
+URL=https://<sub>.trycloudflare.com PLAYER=<your-id> cargo run
+```
+
+Notes:
+- Start the tunnel first, then the bot — it registers `URL` on boot.
+- The quick-tunnel URL changes on every restart; restart the bot to re-register.
+- Keep `decide` fast: the tunnel round-trip counts against the 300 ms timeout.
